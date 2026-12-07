@@ -3,11 +3,15 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Button, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import UseLinkApi from "./Components/useLinkAPi.js";
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
 function ListScreen({ navigation }) {
+  //const [quotes, setQuuotes] = useState([]);
+  const [link] = UseLinkApi("https://dummyjson.com/quotes?limit=30&skip=90");
   return (
     <View>
       <Button
@@ -15,10 +19,12 @@ function ListScreen({ navigation }) {
         onPress={() =>
           navigation.navigate("Detailed", {
             //quote: "تجربة اول كوت",
-           // author: "عبدالرحمن",
+            // author: "عبدالرحمن",
           })
         }
       ></Button>
+
+      <Button title="ttt" onPress={() => console.log(link.quotes[0].id) }></Button>
       <Text>here is list screen</Text>
     </View>
   );
