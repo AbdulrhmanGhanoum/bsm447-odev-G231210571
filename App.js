@@ -141,6 +141,7 @@ const styles = StyleSheet.create({
     height: 150,
     marginLeft: 18,
     flex: 1,
+    padding: 15,
   },
   topic: {
     fontSize: 25,
