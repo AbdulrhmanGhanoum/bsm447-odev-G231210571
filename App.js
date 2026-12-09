@@ -48,11 +48,6 @@ function ListScreen({ navigation }) {
         data={Data}
         renderItem={({ item }) => (
           <Pressable
-            onHoverIn={{ backgroundColor: "black" }}
-            onFocus={{ backgroundColor: "black" }}
-            onClickCapture={{
-              backgroundColor: "blackS",
-            }}
             onPress={() =>
               navigation.navigate("Detailed", {
                 quote: item.quote,
@@ -77,9 +72,17 @@ function SavedScreen() {
 }
 function DetailedScreen({ route }) {
   return (
-    <View>
-      <Text>{route.params.quote}</Text>
-      <Text>{route.params.author}</Text>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
+      <Text style={styles.topicInsideDetailedScreen}>{route.params.quote}</Text>
+      <Text style={styles.authorInsideDetailedScreen}>
+        —{route.params.author}
+      </Text>
     </View>
   );
 }
@@ -100,7 +103,7 @@ function MainTab() {
             fontSize: 35,
             flex: 1,
             marginRight: 265,
-            fontFamily: "Jakarta-Bold",
+            fontFamily: "Jakarta-Light",
           },
           headerStyle: {
             backgroundColor: "#ff5e0000",
@@ -124,7 +127,7 @@ function MainTab() {
             fontSize: 30,
             flex: 1,
             marginRight: 265,
-            fontFamily: "Jakarta-Bold",
+            fontFamily: "Jakarta-Light",
           },
           headerStyle: { backgroundColor: "#ff5e000" },
           headerTintColor: "#242e8d",
@@ -153,7 +156,11 @@ export default function App() {
           }}
         ></Stack.Screen>
 
-        <Stack.Screen name="Detailed" component={DetailedScreen}></Stack.Screen>
+        <Stack.Screen
+          name="Detailed"
+          component={DetailedScreen}
+          options={{ headerShown: false }}
+        ></Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -178,7 +185,7 @@ const styles = StyleSheet.create({
   topic: {
     fontSize: 20,
     color: "#1F2433",
-    fontFamily: "Jakarta-Bold",
+    fontFamily: "Jakarta-Regular",
   },
   author: {
     fontWeight: "500",
@@ -187,5 +194,33 @@ const styles = StyleSheet.create({
     alignSelf: "flex-end",
     marginTop: 20,
     fontFamily: "Jakarta-Light",
+    color: "#242E8D",
+  },
+  topicInsideDetailedScreen: {
+    fontSize: 25,
+    color: "#1F2433",
+    fontFamily: "Jakarta-Regular",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 30,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  authorInsideDetailedScreen: {
+    fontWeight: "500",
+    color: "242E8D",
+    fontSize: 25,
+    //alignSelf: "flex-end",
+    marginTop: 20,
+    fontFamily: "Jakarta-Light",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 3,
+    color: "#242E8D",
   },
 });
