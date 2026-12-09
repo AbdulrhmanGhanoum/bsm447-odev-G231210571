@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { useFonts } from "expo-font";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import UseLinkApi from "./Components/useLinkAPi.js";
 
@@ -13,11 +14,21 @@ const Item = ({ topic, author }) => (
     <Text style={styles.topic} numberOfLines={2}>
       {topic}
     </Text>
-    <Text style={styles.author}>--{author}</Text>
+    <Text style={styles.author}>—{author}</Text>
   </View>
 );
 
 function ListScreen({ navigation }) {
+  let [loaded, error] = useFonts({
+    "Jakarta-Light": require("./assets/Fonts/PlusJakartaSans-Light.ttf"),
+    "Jakarta-Regular": require("./assets/Fonts/PlusJakartaSans-Regular.ttf"),
+    "Jakarta-Bold": require("./assets/Fonts/PlusJakartaSans-Bold.ttf"),
+  });
+
+  if (!loaded && !error) {
+    return null;
+  }
+
   const [link] = UseLinkApi("https://dummyjson.com/quotes?limit=30&skip=90");
   const Data = link?.quotes;
 
@@ -72,9 +83,10 @@ function MainTab() {
         component={ListScreen}
         options={{
           headerTitleStyle: {
-            fontSize: 30,
+            fontSize: 35,
             flex: 1,
             marginRight: 265,
+            fontFamily: "Jakarta-Bold",
           },
           headerStyle: {
             backgroundColor: "#ff5e0000",
@@ -98,6 +110,7 @@ function MainTab() {
             fontSize: 30,
             flex: 1,
             marginRight: 265,
+            fontFamily: "Jakarta-Bold",
           },
           headerStyle: { backgroundColor: "#ff5e000" },
           headerTintColor: "#242e8d",
@@ -134,22 +147,31 @@ export default function App() {
 
 const styles = StyleSheet.create({
   item: {
-    backgroundColor: "#472f9c",
+    backgroundColor: "#ffffff",
     marginBottom: 20,
     borderRadius: 10,
     width: 350,
-    height: 150,
     marginLeft: 18,
     flex: 1,
     padding: 15,
+    gap: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.09,
+    shadowRadius: 8,
+    elevation: 3,
   },
   topic: {
     fontSize: 25,
-    color: "white",
+    color: "#1F2433",
+    fontFamily: "Jakarta-Bold",
   },
   author: {
-    fontWeight: "bold",
-    color: "white",
-    fontStyle: "italic",
+    fontWeight: "500",
+    color: "242E8D",
+    fontSize: 20,
+    alignSelf: "flex-end",
+    marginTop: 20,
+    fontFamily: "Jakarta-Light",
   },
 });
