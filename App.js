@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useFonts } from "expo-font";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import UseLinkApi from "./Components/useLinkAPi.js";
 
 const Tab = createBottomTabNavigator();
@@ -47,7 +47,21 @@ function ListScreen({ navigation }) {
       <FlatList
         data={Data}
         renderItem={({ item }) => (
-          <Item topic={item.quote} author={item.author}></Item>
+          <Pressable
+            onHoverIn={{ backgroundColor: "black" }}
+            onFocus={{ backgroundColor: "black" }}
+            onClickCapture={{
+              backgroundColor: "blackS",
+            }}
+            onPress={() =>
+              navigation.navigate("Detailed", {
+                quote: item.quote,
+                author: item.author,
+              })
+            }
+          >
+            <Item topic={item.quote} author={item.author}></Item>
+          </Pressable>
         )}
       ></FlatList>
     </View>
@@ -162,7 +176,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   topic: {
-    fontSize: 25,
+    fontSize: 20,
     color: "#1F2433",
     fontFamily: "Jakarta-Bold",
   },
