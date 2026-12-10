@@ -19,19 +19,12 @@ const Item = ({ topic, author }) => (
 );
 
 function ListScreen({ navigation }) {
-  let [loaded, error] = useFonts({
-    "Jakarta-Light": require("./assets/Fonts/PlusJakartaSans-Light.ttf"),
-    "Jakarta-Regular": require("./assets/Fonts/PlusJakartaSans-Regular.ttf"),
-    "Jakarta-Bold": require("./assets/Fonts/PlusJakartaSans-Bold.ttf"),
-  });
+  
+  
+    const [link] = UseLinkApi("https://dummyjson.com/quotes?limit=30&skip=90");
+    const Data = link?.quotes;
 
-  if (!loaded && !error) {
-    return null;
-  }
-
-  const [link] = UseLinkApi("https://dummyjson.com/quotes?limit=30&skip=90");
-  const Data = link?.quotes;
-
+ 
   return (
     <View>
       {/* <Button
@@ -67,6 +60,7 @@ function SavedScreen() {
   return (
     <View>
       <Text>here is saved screen</Text>
+      
     </View>
   );
 }
@@ -145,6 +139,18 @@ function MainTab() {
 }
 
 export default function App() {
+
+  let [loaded, error] = useFonts({
+    "Jakarta-Light": require("./assets/Fonts/PlusJakartaSans-Light.ttf"),
+    "Jakarta-Regular": require("./assets/Fonts/PlusJakartaSans-Regular.ttf"),
+    "Jakarta-Bold": require("./assets/Fonts/PlusJakartaSans-Bold.ttf"),
+  });
+
+   if (!loaded && !error) {
+     return null;
+   }
+
+
   return (
     <NavigationContainer>
       <Stack.Navigator>
