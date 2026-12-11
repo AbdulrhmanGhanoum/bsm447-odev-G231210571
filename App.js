@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useFonts } from "expo-font";
+import { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import UseLinkApi from "./Components/useLinkAPi.js";
 
@@ -19,12 +20,9 @@ const Item = ({ topic, author }) => (
 );
 
 function ListScreen({ navigation }) {
-  
-  
-    const [link] = UseLinkApi("https://dummyjson.com/quotes?limit=30&skip=90");
-    const Data = link?.quotes;
+  const [link] = UseLinkApi("https://dummyjson.com/quotes?limit=30&skip=90");
+  const Data = link?.quotes;
 
- 
   return (
     <View>
       {/* <Button
@@ -60,11 +58,12 @@ function SavedScreen() {
   return (
     <View>
       <Text>here is saved screen</Text>
-      
     </View>
   );
 }
 function DetailedScreen({ route }) {
+  const [isSaved, setIsSaved] = useState(false);
+
   return (
     <View
       style={{
@@ -77,6 +76,24 @@ function DetailedScreen({ route }) {
       <Text style={styles.authorInsideDetailedScreen}>
         —{route.params.author}
       </Text>
+
+      <Pressable
+        onPress={() => setIsSaved(!isSaved)}
+        style={({ pressed }) => [
+          styles.saveButton,
+          isSaved && styles.savedButton,
+          pressed && { opacity: 0.7, transform: [{ scale: 0.96 }] },
+        ]}
+      >
+        <Ionicons
+          name={isSaved ? "bookmark" : "bookmark-outline"}
+          size={20}
+          color={isSaved ? "#ffffff" : "#242E8D"}
+        />
+        <Text style={[styles.saveButtonText, isSaved && { color: "#ffffff" }]}>
+          {isSaved ? "Saved" : "Save"}
+        </Text>
+      </Pressable>
     </View>
   );
 }
@@ -139,17 +156,15 @@ function MainTab() {
 }
 
 export default function App() {
-
   let [loaded, error] = useFonts({
     "Jakarta-Light": require("./assets/Fonts/PlusJakartaSans-Light.ttf"),
     "Jakarta-Regular": require("./assets/Fonts/PlusJakartaSans-Regular.ttf"),
     "Jakarta-Bold": require("./assets/Fonts/PlusJakartaSans-Bold.ttf"),
   });
 
-   if (!loaded && !error) {
-     return null;
-   }
-
+  if (!loaded && !error) {
+    return null;
+  }
 
   return (
     <NavigationContainer>
@@ -227,6 +242,26 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 8,
     elevation: 3,
+    color: "#242E8D",
+  },
+  saveButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 40,
+    paddingVertical: 12,
+    paddingHorizontal: 28,
+    borderRadius: 25,
+    borderWidth: 1.5,
+    borderColor: "#242E8D",
+    backgroundColor: "#ffffff",
+  },
+  savedButton: {
+    backgroundColor: "#242E8D",
+  },
+  saveButtonText: {
+    fontSize: 16,
+    fontFamily: "Jakarta-Bold",
     color: "#242E8D",
   },
 });
