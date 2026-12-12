@@ -4,7 +4,14 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useFonts } from "expo-font";
 import { useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import UseLinkApi from "./Components/useLinkAPi.js";
 
 const Tab = createBottomTabNavigator();
@@ -23,8 +30,31 @@ function ListScreen({ navigation }) {
   const [link] = UseLinkApi("https://dummyjson.com/quotes?limit=30&skip=90");
   const Data = link?.quotes;
 
+  const [search, setSearch] = useState("");
+  const [sortOrder, setSortOrder] = useState(null);
+
+  let filteredData = Data || [];
+
+  if (search !== "") {
+    filteredData = filteredData.filter(
+      (item) =>
+        item.quote.toLowerCase().includes(search.toLowerCase()) ||
+        item.author.toLowerCase().includes(search.toLowerCase()),
+    );
+  }
+
+  if (sortOrder === "asc") {
+    filteredData = [...filteredData].sort((a, b) =>
+      a.quote.localeCompare(b.quote),
+    );
+  } else if (sortOrder === "desc") {
+    filteredData = [...filteredData].sort((a, b) =>
+      b.quote.localeCompare(a.quote),
+    );
+  }
+
   return (
-    <View>
+    <View style={{ flex: 1 }}>
       {/* <Button
         title="test"
         onPress={() =>
@@ -35,12 +65,38 @@ function ListScreen({ navigation }) {
         }
       ></Button> */}
 
+      <View style={styles.controlsRow}>
+        <View style={styles.searchBox}>
+          <Ionicons name="search" size={18} color="#8E92A4" />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search..."
+            placeholderTextColor="#8E92A4"
+            value={search}
+            onChangeText={(text) => setSearch(text)}
+          />
+        </View>
+
+        <Pressable
+          onPress={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
+          style={[styles.sortButton, sortOrder && styles.sortButtonActive]}
+        >
+          <Text
+            style={[styles.sortButtonText, sortOrder && { color: "#ffffff" }]}
+          >
+            {sortOrder === "desc" ? "Z → A" : "A → Z"}
+          </Text>
+        </Pressable>
+      </View>
+
       <FlatList
-        data={Data}
+        data={filteredData}
+        keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
           <Pressable
             onPress={() =>
               navigation.navigate("Detailed", {
+                id: item.id,
                 quote: item.quote,
                 author: item.author,
               })
@@ -180,7 +236,12 @@ export default function App() {
         <Stack.Screen
           name="Detailed"
           component={DetailedScreen}
-          options={{ headerShown: false }}
+          options={{
+            title: "Details",
+            headerTintColor: "#242E8D",
+            headerTitleStyle: { fontFamily: "Jakarta-Bold" },
+            headerShown: false,
+          }}
         ></Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
@@ -263,5 +324,62 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "Jakarta-Bold",
     color: "#242E8D",
+  },
+  controlsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginHorizontal: 18,
+    marginTop: 8,
+    marginBottom: 16,
+  },
+  searchBox: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#ffffff",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    height: 44,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 15,
+    fontFamily: "Jakarta-Regular",
+    color: "#1F2433",
+  },
+  sortButton: {
+    height: 44,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: "#ffffff",
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  sortButtonActive: {
+    backgroundColor: "#242E8D",
+  },
+  sortButtonText: {
+    fontSize: 14,
+    fontFamily: "Jakarta-Bold",
+    color: "#242E8D",
+  },
+  emptyText: {
+    textAlign: "center",
+    marginTop: 40,
+    fontSize: 16,
+    fontFamily: "Jakarta-Regular",
+    color: "#8E92A4",
   },
 });
