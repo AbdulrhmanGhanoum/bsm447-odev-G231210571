@@ -1,9 +1,10 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { NavigationContainer } from "@react-navigation/native";
+import { NavigationContainer, useFocusEffect } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useFonts } from "expo-font";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -16,6 +17,7 @@ import UseLinkApi from "./Components/useLinkAPi.js";
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+const SAVED_KEY = "saved_quotes";
 
 const Item = ({ topic, author }) => (
   <View style={styles.item}>
@@ -110,15 +112,96 @@ function ListScreen({ navigation }) {
   );
 }
 
-function SavedScreen() {
+function SavedScreen({ navigation }) {
+  const [savedData, setSavedData] = useState([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      async function loadSaved() {
+        try {
+          const json = await AsyncStorage.getItem(SAVED_KEY);
+          setSavedData(json ? JSON.parse(json) : []);
+        } catch (e) {
+          console.log(e);
+        }
+      }
+
+      loadSaved();
+    }, []),
+  );
+
   return (
-    <View>
-      <Text>here is saved screen</Text>
+    <View style={{ flex: 1 }}>
+      <FlatList
+        data={savedData}
+        keyExtractor={(item) => String(item.id)}
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>No saved quotes yet.</Text>
+        }
+        renderItem={({ item }) => (
+          <Pressable
+            onPress={() =>
+              navigation.navigate("Detailed", {
+                id: item.id,
+                quote: item.quote,
+                author: item.author,
+              })
+            }
+          >
+            <Item topic={item.quote} author={item.author}></Item>
+          </Pressable>
+        )}
+      ></FlatList>
     </View>
   );
 }
+
 function DetailedScreen({ route }) {
   const [isSaved, setIsSaved] = useState(false);
+  const quoteId = route.params.id ?? route.params.quote;
+
+  useEffect(() => {
+    async function checkIfSaved() {
+      try {
+        const json = await AsyncStorage.getItem(SAVED_KEY);
+        const savedList = json ? JSON.parse(json) : [];
+        const found = savedList.some((item) => item.id === quoteId);
+        setIsSaved(found);
+      } catch (e) {
+        console.log(e);
+      }
+    }
+
+    checkIfSaved();
+  }, [quoteId]);
+
+  async function toggleSave() {
+    try {
+      const json = await AsyncStorage.getItem(SAVED_KEY);
+      const savedList = json ? JSON.parse(json) : [];
+      const found = savedList.some((item) => item.id === quoteId);
+
+      let newList;
+      if (found) {
+        newList = savedList.filter((item) => item.id !== quoteId);
+        setIsSaved(false);
+      } else {
+        newList = [
+          {
+            id: quoteId,
+            quote: route.params.quote,
+            author: route.params.author,
+          },
+          ...savedList,
+        ];
+        setIsSaved(true);
+      }
+
+      await AsyncStorage.setItem(SAVED_KEY, JSON.stringify(newList));
+    } catch (e) {
+      console.log(e);
+    }
+  }
 
   return (
     <View
@@ -134,7 +217,7 @@ function DetailedScreen({ route }) {
       </Text>
 
       <Pressable
-        onPress={() => setIsSaved(!isSaved)}
+        onPress={toggleSave}
         style={({ pressed }) => [
           styles.saveButton,
           isSaved && styles.savedButton,
