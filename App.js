@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   FlatList,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -34,8 +35,20 @@ function ListScreen({ navigation }) {
 
   const [search, setSearch] = useState("");
   const [sortOrder, setSortOrder] = useState(null);
+  const [selectedAuthor, setSelectedAuthor] = useState(null);
 
-  let filteredData = Data || [];
+  let allData = Data || [];
+  let authors = [...new Set(allData.map((item) => item.author))];
+  let quoteOfTheDay =
+    allData.length > 0 ? allData[new Date().getDate() % allData.length] : null;
+
+  let filteredData = allData;
+
+  if (selectedAuthor !== null) {
+    filteredData = filteredData.filter(
+      (item) => item.author === selectedAuthor,
+    );
+  }
 
   if (search !== "") {
     filteredData = filteredData.filter(
@@ -91,9 +104,87 @@ function ListScreen({ navigation }) {
         </Pressable>
       </View>
 
+      {authors.length > 0 && (
+        <View style={{ marginBottom: 12 }}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.authorFilterRow}
+          >
+            <Pressable
+              onPress={() => setSelectedAuthor(null)}
+              style={[
+                styles.authorChip,
+                selectedAuthor === null && styles.authorChipActive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.authorChipText,
+                  selectedAuthor === null && { color: "#ffffff" },
+                ]}
+              >
+                All
+              </Text>
+            </Pressable>
+
+            {authors.map((author) => {
+              const isActive = selectedAuthor === author;
+              return (
+                <Pressable
+                  key={author}
+                  onPress={() => setSelectedAuthor(isActive ? null : author)}
+                  style={[
+                    styles.authorChip,
+                    isActive && styles.authorChipActive,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.authorChipText,
+                      isActive && { color: "#ffffff" },
+                    ]}
+                  >
+                    {author}
+                  </Text>
+                  {isActive && (
+                    <Ionicons name="close" size={14} color="#ffffff" />
+                  )}
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
+
       <FlatList
         data={filteredData}
         keyExtractor={(item) => String(item.id)}
+        ListHeaderComponent={
+          quoteOfTheDay && search === "" && selectedAuthor === null ? (
+            <Pressable
+              onPress={() =>
+                navigation.navigate("Detailed", {
+                  id: quoteOfTheDay.id,
+                  quote: quoteOfTheDay.quote,
+                  author: quoteOfTheDay.author,
+                })
+              }
+              style={styles.qotdCard}
+            >
+              <Text style={styles.qotdLabel}>QUOTE OF THE DAY</Text>
+              <Text style={styles.qotdText} numberOfLines={3}>
+                “{quoteOfTheDay.quote}”
+              </Text>
+              <Text style={styles.qotdAuthor}>—{quoteOfTheDay.author}</Text>
+            </Pressable>
+          ) : null
+        }
+        ListEmptyComponent={
+          allData.length > 0 ? (
+            <Text style={styles.emptyText}>No matching quotes found.</Text>
+          ) : null
+        }
         renderItem={({ item }) => (
           <Pressable
             onPress={() =>
@@ -156,9 +247,18 @@ function SavedScreen({ navigation }) {
   );
 }
 
-function DetailedScreen({ route }) {
+function DetailedScreen({ route, navigation }) {
+  const [link] = UseLinkApi("https://dummyjson.com/quotes?limit=30&skip=90");
   const [isSaved, setIsSaved] = useState(false);
   const quoteId = route.params.id ?? route.params.quote;
+
+  const allQuotes = link?.quotes || [];
+  const otherQuotes = allQuotes.filter(
+    (item) =>
+      item.author === route.params.author &&
+      item.id !== quoteId &&
+      item.quote !== route.params.quote,
+  );
 
   useEffect(() => {
     async function checkIfSaved() {
@@ -204,13 +304,7 @@ function DetailedScreen({ route }) {
   }
 
   return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
+    <ScrollView contentContainerStyle={styles.detailedContainer}>
       <Text style={styles.topicInsideDetailedScreen}>{route.params.quote}</Text>
       <Text style={styles.authorInsideDetailedScreen}>
         —{route.params.author}
@@ -233,7 +327,30 @@ function DetailedScreen({ route }) {
           {isSaved ? "Saved" : "Save"}
         </Text>
       </Pressable>
-    </View>
+
+      {otherQuotes.length > 0 && (
+        <View style={styles.moreSection}>
+          <Text style={styles.moreTitle}>More by {route.params.author}</Text>
+          {otherQuotes.map((item) => (
+            <Pressable
+              key={item.id}
+              onPress={() =>
+                navigation.navigate("Detailed", {
+                  id: item.id,
+                  quote: item.quote,
+                  author: item.author,
+                })
+              }
+              style={styles.otherQuoteCard}
+            >
+              <Text style={styles.otherQuoteText} numberOfLines={2}>
+                {item.quote}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </ScrollView>
   );
 }
 
@@ -279,7 +396,7 @@ function MainTab() {
             marginRight: 265,
             fontFamily: "Jakarta-Light",
           },
-          headerStyle: { backgroundColor: "#ff5e000" },
+          headerStyle: { backgroundColor: "#ff5e0000" },
           headerTintColor: "#242e8d",
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons
@@ -354,12 +471,18 @@ const styles = StyleSheet.create({
   },
   author: {
     fontWeight: "500",
-    color: "242E8D",
     fontSize: 20,
     alignSelf: "flex-end",
     marginTop: 20,
     fontFamily: "Jakarta-Light",
     color: "#242E8D",
+  },
+  detailedContainer: {
+    flexGrow: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingTop: 70,
+    paddingBottom: 40,
   },
   topicInsideDetailedScreen: {
     fontSize: 25,
@@ -376,7 +499,6 @@ const styles = StyleSheet.create({
   },
   authorInsideDetailedScreen: {
     fontWeight: "500",
-    color: "242E8D",
     fontSize: 25,
     //alignSelf: "flex-end",
     marginTop: 20,
@@ -414,7 +536,7 @@ const styles = StyleSheet.create({
     gap: 10,
     marginHorizontal: 18,
     marginTop: 8,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   searchBox: {
     flex: 1,
@@ -457,6 +579,86 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Jakarta-Bold",
     color: "#242E8D",
+  },
+  authorFilterRow: {
+    paddingHorizontal: 18,
+    gap: 8,
+  },
+  authorChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingVertical: 7,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#E0E3EE",
+  },
+  authorChipActive: {
+    backgroundColor: "#242E8D",
+    borderColor: "#242E8D",
+  },
+  authorChipText: {
+    fontSize: 13,
+    fontFamily: "Jakarta-Regular",
+    color: "#242E8D",
+  },
+  qotdCard: {
+    backgroundColor: "#242E8D",
+    marginHorizontal: 18,
+    marginBottom: 20,
+    borderRadius: 14,
+    padding: 18,
+    gap: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  qotdLabel: {
+    fontSize: 11,
+    letterSpacing: 1.2,
+    fontFamily: "Jakarta-Bold",
+    color: "#C5CCF2",
+  },
+  qotdText: {
+    fontSize: 18,
+    color: "#ffffff",
+    fontFamily: "Jakarta-Regular",
+  },
+  qotdAuthor: {
+    fontSize: 15,
+    color: "#E3E7FF",
+    alignSelf: "flex-end",
+    fontFamily: "Jakarta-Light",
+  },
+  moreSection: {
+    width: "100%",
+    paddingHorizontal: 22,
+    marginTop: 40,
+    gap: 12,
+  },
+  moreTitle: {
+    fontSize: 16,
+    fontFamily: "Jakarta-Bold",
+    color: "#242E8D",
+  },
+  otherQuoteCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: 10,
+    padding: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  otherQuoteText: {
+    fontSize: 15,
+    color: "#1F2433",
+    fontFamily: "Jakarta-Regular",
   },
   emptyText: {
     textAlign: "center",
