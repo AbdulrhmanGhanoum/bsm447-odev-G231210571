@@ -1,5 +1,5 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { NavigationContainer, useFocusEffect } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -224,6 +224,7 @@ function SavedScreen({ navigation }) {
   return (
     <View style={{ flex: 1 }}>
       <FlatList
+        contentContainerStyle={{ paddingTop: 15 }}
         data={savedData}
         keyExtractor={(item) => String(item.id)}
         ListEmptyComponent={
@@ -366,10 +367,9 @@ function MainTab() {
         name="List"
         component={ListScreen}
         options={{
+          //headerTitleAlign: "left",
           headerTitleStyle: {
-            fontSize: 35,
-            flex: 1,
-            marginRight: 265,
+            fontSize: 30, // أو 35 في List
             fontFamily: "Jakarta-Light",
           },
           headerStyle: {
@@ -390,10 +390,11 @@ function MainTab() {
         name="Saved"
         component={SavedScreen}
         options={{
+          //headerTitleAlign: "left",
           headerTitleStyle: {
-            fontSize: 30,
-            flex: 1,
-            marginRight: 265,
+            fontSize: 25,
+            //flex: 1,
+            //marginRight: 280,
             fontFamily: "Jakarta-Light",
           },
           headerStyle: { backgroundColor: "#ff5e0000" },
@@ -453,9 +454,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
     marginBottom: 20,
     borderRadius: 10,
-    width: 350,
-    marginLeft: 18,
-    flex: 1,
+    marginHorizontal: 18,
     padding: 15,
     gap: 20,
     shadowColor: "#000",
