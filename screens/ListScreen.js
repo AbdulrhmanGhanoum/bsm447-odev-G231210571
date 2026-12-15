@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -19,11 +19,18 @@ function ListScreen({ navigation }) {
   const [search, setSearch] = useState("");
   const [sortOrder, setSortOrder] = useState(null);
   const [selectedAuthor, setSelectedAuthor] = useState(null);
+  const [randomIndex, setRandomIndex] = useState(null);
+
+  useEffect(() => {
+    if (Data && Data.length > 0 && randomIndex === null) {
+      setRandomIndex(Math.floor(Math.random() * Data.length));
+    }
+  }, [Data, randomIndex]);
 
   let allData = Data || [];
   let authors = [...new Set(allData.map((item) => item.author))];
   let quoteOfTheDay =
-    allData.length > 0 ? allData[new Date().getDate() % allData.length] : null;
+    allData.length > 0 && randomIndex !== null ? allData[randomIndex] : null;
 
   let filteredData = allData;
 
@@ -82,7 +89,11 @@ function ListScreen({ navigation }) {
           <Text
             style={[styles.sortButtonText, sortOrder && { color: "#ffffff" }]}
           >
-            {sortOrder === "desc" ? "Z → A" : "A → Z"}
+            {sortOrder === "asc"
+              ? "A → Z"
+              : sortOrder === "desc"
+                ? "Z → A"
+                : "Sort"}
           </Text>
         </Pressable>
       </View>
@@ -178,7 +189,15 @@ function ListScreen({ navigation }) {
               })
             }
           >
-            <Item topic={item.quote} author={item.author}></Item>
+            <Item
+              topic={item.quote}
+              author={item.author}
+              onAuthorPress={() =>
+                setSelectedAuthor(
+                  selectedAuthor === item.author ? null : item.author,
+                )
+              }
+            ></Item>
           </Pressable>
         )}
       ></FlatList>

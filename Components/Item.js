@@ -1,11 +1,20 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-const Item = ({ topic, author }) => (
+const Item = ({ topic, author, onAuthorPress }) => (
   <View style={styles.item}>
     <Text style={styles.topic} numberOfLines={2}>
       {topic}
     </Text>
-    <Text style={styles.author}>—{author}</Text>
+    {onAuthorPress ? (
+      <Pressable
+        onPress={onAuthorPress}
+        style={{ alignSelf: "flex-end", paddingVertical: 4, paddingLeft: 8 }}
+      >
+        <Text style={styles.author}>—{author}</Text>
+      </Pressable>
+    ) : (
+      <Text style={styles.author}>—{author}</Text>
+    )}
   </View>
 );
 
